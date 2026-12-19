@@ -59,7 +59,7 @@ pub(crate) struct Cli {
     pub(crate) delete: bool,
 
     /// Current context mode
-    #[arg(short = 'c', long = "current")]
+    #[arg(short = 'c', long = "current", conflicts_with = "context")]
     pub(crate) current: bool,
 
     /// Rename context mode
@@ -87,7 +87,7 @@ pub(crate) struct Cli {
     pub(crate) import: bool,
 
     /// Unset current context (removes settings file)
-    #[arg(short = 'u', long = "unset")]
+    #[arg(short = 'u', long = "unset", conflicts_with = "context")]
     pub(crate) unset: bool,
 
     /// Generate shell completions
@@ -97,4 +97,17 @@ pub(crate) struct Cli {
     /// Show only current context (no highlighting when listing)
     #[arg(short = 'q', long = "quiet")]
     pub(crate) quiet: bool,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_ignored_context_names() {
+        for flag in ["--current", "--unset"] {
+            assert!(Cli::try_parse_from(["cctx", flag, "work"]).is_err());
+            assert!(Cli::try_parse_from(["cctx", "--account", "work", flag]).is_ok());
+        }
+    }
 }
